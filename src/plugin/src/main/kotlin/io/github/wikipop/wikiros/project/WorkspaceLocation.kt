@@ -8,7 +8,6 @@ import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.StoragePathMacros
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.project.guessProjectDir
 import java.nio.file.Path
 
 /** Remembers a workspace that is not around the project, so it cannot be found from there. Kept out of version control. */
@@ -30,4 +29,5 @@ class WorkspaceLocation : SimplePersistentStateComponent<WorkspaceLocation.Locat
     }
 }
 
-internal val Project.directory: Path? get() = guessProjectDir()?.toNioPath()
+/** The opened directory. Not `guessProjectDir`, which knows only directories the IDE has already indexed. */
+internal val Project.directory: Path? get() = basePath?.let(Path::of)
