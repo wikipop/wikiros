@@ -1,0 +1,97 @@
+<idea-plugin>
+    <id>io.github.wikipop.wikiros</id>
+    <name>wikiros</name>
+    <vendor email="wiktor@zerya.dev" url="https://zerya.dev">wikipop @ Zerya</vendor>
+
+    <description><![CDATA[
+        <p>Catkin (ROS 1) workspaces in CLion. Open a repository, and all its packages load, build, run and debug through
+        <code>catkin build</code>. You do not need a top-level <code>CMakeLists.txt</code>, and your repository stays unchanged.</p>
+
+        <h3>Why it exists</h3>
+        <p><code>catkin build</code> treats every package as a separate CMake project, and CLion opens one CMake project per window.
+        The usual workaround is a hand-written <code>CMakeLists.txt</code> that every project has to copy and maintain.
+        wikiros adds catkin to CLion as a build system of its own, so the workaround is not needed.</p>
+
+        <h3>Features</h3>
+        <ul>
+            <li><b>Load:</b> all packages in one window, with the targets and flags that <code>catkin build</code> uses</li>
+            <li><b>Set up:</b> create a workspace for a fresh clone without moving its sources</li>
+            <li><b>Build:</b> a package or the whole workspace, with clickable errors. The terminal shares the same build</li>
+            <li><b>Run and debug:</b> a configuration for every C++ node, with the ROS environment already set</li>
+            <li><b>Test:</b> Google Test with a tree of results and icons in the editor, other tests through <code>catkin test</code></li>
+        </ul>
+
+        <h3>Requirements</h3>
+        <ul>
+            <li>CLion 2026.3 or newer. The plugin works with the CLion Nova engine</li>
+            <li>ROS 1 with catkin_tools and CMake 3.14 or newer, on the same machine as CLion or its backend in a dev container</li>
+        </ul>
+
+        <h3>Not supported yet</h3>
+        <p>ROS 2, <code>catkin_make</code>, <code>roslaunch</code>, Python nodes, and Docker or SSH toolchains.
+        The architecture has a separate place for ROS 2, which is planned as the next module.</p>
+
+        <p>The <a href="https://github.com/wikipop/wikiros">source code and documentation</a> are on GitHub, under the Apache License 2.0.</p>
+
+        <p>Made at <a href="https://zerya.dev">Zerya</a>. Not affiliated with Open Robotics. ROS is a trademark of Open Robotics.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.clion</depends>
+    <depends>com.intellij.nativeDebug</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="io.github.wikipop.wikiros.project.LoadOnStartup"/>
+        <directoryIndexExcludePolicy implementation="io.github.wikipop.wikiros.project.ExcludedDirs"/>
+        <projectViewNodeDecorator implementation="io.github.wikipop.wikiros.project.PackageIcons"/>
+        <notificationGroup id="wikiros" displayType="BALLOON"/>
+
+        <configurationType implementation="io.github.wikipop.wikiros.run.NodeConfigurationType"/>
+        <projectTaskRunner implementation="io.github.wikipop.wikiros.build.CatkinTaskRunner"/>
+        <stepsBeforeRunProvider implementation="io.github.wikipop.wikiros.run.BuildBeforeRun"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="cidr">
+        <buildConfigurationProvider implementation="io.github.wikipop.wikiros.run.SelectedPackage"/>
+        <!-- First: a project opened with CMake before may still be linked to it -->
+        <testBuildSystemSupport implementation="io.github.wikipop.wikiros.run.CatkinTestSupport" order="first"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="cidr.project">
+        <widget.widgetStatusProvider implementation="io.github.wikipop.wikiros.project.ProjectStatus"/>
+        <notifications.editorNotificationWarningProvider implementation="io.github.wikipop.wikiros.project.ProjectStatus"/>
+    </extensions>
+
+    <projectListeners>
+        <listener class="io.github.wikipop.wikiros.run.NodeConfigurations$Updater"
+                  topic="io.github.wikipop.wikiros.project.WorkspaceListener"/>
+        <listener class="io.github.wikipop.wikiros.project.OfferReload"
+                  topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </projectListeners>
+
+    <actions>
+        <group id="wikiros" text="Catkin" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="first"/>
+            <action id="wikiros.Reload" class="io.github.wikipop.wikiros.project.ReloadAction"
+                    text="Reload Catkin Workspace" icon="AllIcons.Actions.Refresh"/>
+            <action id="wikiros.SetUpWorkspace" class="io.github.wikipop.wikiros.project.SetUpWorkspaceAction"
+                    text="Set Up Catkin Workspace…"/>
+            <action id="wikiros.BuildWorkspace" class="io.github.wikipop.wikiros.build.BuildWorkspaceAction"
+                    text="Build Catkin Workspace" icon="AllIcons.Actions.Compile"/>
+            <action id="wikiros.TestWorkspace" class="io.github.wikipop.wikiros.build.TestWorkspaceAction"
+                    text="Test Catkin Workspace"/>
+            <group id="wikiros.Package">
+                <!-- Context menus of the project tree, the editor and its tabs -->
+                <add-to-group group-id="RunContextPopupGroup" anchor="first"/>
+                <action id="wikiros.BuildPackage" class="io.github.wikipop.wikiros.build.BuildPackageAction"
+                        text="Build Current Catkin Package" icon="AllIcons.Actions.Compile"/>
+                <action id="wikiros.TestPackage" class="io.github.wikipop.wikiros.build.TestPackageAction"
+                        text="Test Current Catkin Package" icon="AllIcons.RunConfigurations.Junit"/>
+                <group id="wikiros.RunNode" class="io.github.wikipop.wikiros.run.RunNodeGroup"
+                       text="Run Catkin Node" popup="true" icon="AllIcons.Actions.Execute"/>
+                <group id="wikiros.DebugNode" class="io.github.wikipop.wikiros.run.DebugNodeGroup"
+                       text="Debug Catkin Node" popup="true" icon="AllIcons.Actions.StartDebugger"/>
+            </group>
+        </group>
+    </actions>
+</idea-plugin>
