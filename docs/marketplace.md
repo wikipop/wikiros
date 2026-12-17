@@ -49,9 +49,25 @@ At least 1200 × 760 px, all in the same aspect ratio, default theme, only the I
 
 ## Releasing
 
-The first version has to be uploaded by hand on the website. After that:
+A tag starts [`release.yaml`](../.github/workflows/release.yaml). It runs the tests and the verifier, signs the plugin, uploads
+it to Marketplace and creates a GitHub release. JetBrains then reviews the update.
 
-1. Set `version` in `gradle.properties` and describe the version in `CHANGELOG.md`.
-2. Run `./gradlew check verifyPlugin` and the test in a container.
-3. Run `./gradlew publishPlugin` with `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD` set.
-   [How to get them](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html).
+1. Set `version` in `gradle.properties`. Move the notes from *Unreleased* to a section of that version in `CHANGELOG.md`.
+2. Run the test in a container. CI cannot do it.
+3. Merge to `main` and wait for CI.
+4. Tag that commit: `git tag v1.0.1 && git push origin v1.0.1`.
+
+The release stops before publishing if the tag differs from `version` or the changelog has no section for it. A version
+can be uploaded only once, so fix a bad release with a new version.
+
+### Secrets
+
+They belong to the `marketplace` environment of the GitHub repository. The key and the certificate are encoded with
+`base64 -w0`. [How to create them](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html).
+
+| Secret | What it is |
+|---|---|
+| `PUBLISH_TOKEN` | Token from [My Tokens](https://plugins.jetbrains.com/author/me/tokens) |
+| `PRIVATE_KEY` | Encrypted private key |
+| `PRIVATE_KEY_PASSWORD` | Password of the key |
+| `CERTIFICATE_CHAIN` | Certificate |
