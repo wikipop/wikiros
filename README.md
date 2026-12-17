@@ -10,6 +10,7 @@
 Native catkin (ROS 1) workspaces in CLion. Open the repository, and every package loads, builds, runs and debugs
 through `catkin build`. No top-level `CMakeLists.txt`, no changes in your repository.
 
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/37451?label=JetBrains%20Marketplace&color=0E3B34)](https://plugins.jetbrains.com/plugin/37451-wikiros)
 [![CI](https://github.com/wikipop/wikiros/actions/workflows/ci.yaml/badge.svg)](https://github.com/wikipop/wikiros/actions/workflows/ci.yaml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0E3B34.svg)](LICENSE)
 ![CLion 2026.3+](https://img.shields.io/badge/CLion-2026.3%2B-0E3B34.svg)
@@ -69,11 +70,14 @@ Details, suggested workspace locations and troubleshooting are in **[docs/usage.
 
 ## Getting started
 
-1. Build the plugin with `./gradlew buildPlugin`. In CLion choose *Settings | Plugins | ⚙ | Install Plugin from Disk…*
-   and select the zip from `src/plugin/build/distributions`.
+1. In CLion open *Settings | Plugins | Marketplace*, search for **wikiros** and install it. You can also install it from
+   [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37451-wikiros).
 2. Open your catkin repository or the whole workspace, and trust the project. You do not have to source anything first.
 3. If the plugin says that the packages need a workspace, choose *Set up workspace…* and confirm the directory.
 4. Wait for *Load catkin workspace* to finish. Select a node in the list of run configurations and press *Run* or *Debug*.
+
+Without access to Marketplace, download the zip from [Releases](https://github.com/wikipop/wikiros/releases) and choose
+*Settings | Plugins | ⚙ | Install Plugin from Disk…*. To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## CLion Nova
 
